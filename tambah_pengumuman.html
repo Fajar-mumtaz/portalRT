@@ -1,0 +1,24 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8 col-lg-6">
+        <div class="card p-4 shadow-sm border-0">
+            <h4 class="fw-bold mb-3 text-dark"><i class="fa-solid fa-bullhorn text-warning me-2"></i>Buat Pengumuman Baru</h4>
+            <form method="POST">
+                <div class="mb-3">
+                    <label class="form-label small fw-semibold text-secondary">Judul Pengumuman</label>
+                    <input type="text" name="judul" class="form-control" placeholder="Contoh: Undangan Rapat RT" required>
+                </div>
+                <div class="mb-4">
+                    <label class="form-label small fw-semibold text-secondary">Isi Pengumuman</label>
+                    <textarea name="konten" class="form-control" rows="5" placeholder="Tulis detailnya di sini..." required></textarea>
+                </div>
+                <div class="d-flex gap-2">
+                    <a href="{{ url_for('dashboard') }}" class="btn btn-light w-50 fw-semibold text-secondary">Batal</a>
+                    <button type="submit" class="btn btn-primary w-50 fw-semibold shadow-sm">Terbitkan</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

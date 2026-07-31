@@ -1,0 +1,118 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="row g-4">
+    
+    <!-- SISI KIRI: FORM PENGAJUAN (Hanya Tampil Jika Peran Anda adalah Warga) -->
+    {% if current_user.role != 'admin' %}
+    <div class="col-lg-4">
+        <div class="card p-4 sticky-lg-top" style="top: 90px;">
+            <h5 class="fw-bold mb-3 text-dark"><i class="fa-solid fa-file-invoice text-primary me-2"></i>Ajukan Surat Pengantar</h5>
+            <form method="POST">
+                <div class="mb-3">
+                    <label class="form-label small fw-semibold text-secondary">Jenis Surat Keterangan</label>
+                    <select name="jenis_surat" class="form-select" required>
+                        <option value="Permohonan KTP Baru">Permohonan KTP Baru / Pindah</option>
+                        <option value="Pengurusan Kartu Keluarga (KK)">Pengurusan Kartu Keluarga (KK)</option>
+                        <option value="Surat Keterangan Catatan Kepolisian (SKCK)">Pengantar SKCK</option>
+                        <option value="Surat Keterangan Tidak Mampu (SKTM)">Surat Keterangan Tidak Mampu (SKTM)</option>
+                        <option value="Izin Keramaian / Acara">Izin Keramaian / Acara</option>
+                    </select>
+                </div>
+                <div class="mb-4">
+                    <label class="form-label small fw-semibold text-secondary">Keperluan / Alasan</label>
+                    <textarea name="keperluan" class="form-control" rows="4" placeholder="Contoh: Untuk syarat pembuatan KTP anak yang baru menginjak usia 17 tahun." required></textarea>
+                </div>
+                <button type="submit" class="btn btn-primary w-100 fw-semibold shadow-sm"><i class="fa-solid fa-paper-plane me-1"></i> Kirim ke Ketua RT</button>
+            </form>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- SISI KANAN: TABEL RIWAYAT & DAFTAR MASUK SURAT (Responsif) -->
+    <div class="{% if current_user.role == 'admin' %}col-12{% else %}col-lg-8{% endif %}">
+        <div class="card p-4">
+            <h5 class="fw-bold mb-3 text-dark"><i class="fa-solid fa-clock-history text-secondary me-2"></i>{% if current_user.role == 'admin' %}Daftar Pengajuan Surat Warga{% else %}Riwayat Pengajuan Surat Anda{% endif %}</h5>
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0 small">
+                    <thead class="table-light text-secondary">
+                        <tr>
+                            {% if current_user.role == 'admin' %}
+                            <th>Warga / No. Rumah</th>
+                            {% endif %}
+                            <th>Jenis Surat</th>
+                            <th>Keperluan</th>
+                            <th>Tanggal</th>
+                            <th>Status</th>
+                            <th>Aksi / Catatan RT</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% if surat %}
+                            {% for s in surat %}
+							<!-- Cari perulangan for s in surat di templates/surat.html, ganti td terakhirnya menjadi ini -->
+							<td>
+							{% if s.status == 'Disetujui' %}
+							<!-- TOMBOL UTAMA UNDUH PDF -->
+							<a href="{{ url_for('cetak_surat_pdf', id_surat=s.id) }}" class="btn btn-outline-primary btn-sm fw-semibold">
+							<i class="fa-solid fa-print me-1"></i> Cetak PDF
+							</a>
+							{% elif current_user.role == 'admin' and s.status == 'Diproses' %}
+							<form method="POST" class="d-flex flex-column gap-1">
+							<input type="text" name="keterangan_rt" class="form-control form-control-sm mb-1" placeholder="Catatan tambahan...">
+							<div class="d-flex gap-1">
+							<button type="submit" formaction="{{ url_for('proses_surat', id_surat=s.id, aksi='setuju') }}" class="btn btn-success btn-sm py-1 px-2 w-50"><i class="fa-solid fa-check"></i> Setuju</button>
+							<button type="submit" formaction="{{ url_for('proses_surat', id_surat=s.id, aksi='tolak') }}" class="btn btn-danger btn-sm py-1 px-2 w-50"><i class="fa-solid fa-xmark"></i> Tolak</button>
+							</div>
+							</form>
+							{% else %}
+							<span class="text-muted d-block" style="font-style: italic;">{{ s.keterangan_rt if s.keterangan_rt else '-' }}</span>
+							{% endif %}
+							</td>
+
+                            <tr>
+                                {% if current_user.role == 'admin' %}
+                                <td>
+                                    <strong class="text-dark d-block">{{ s.pengaju.nama_lengkap }}</strong>
+                                    <span class="text-muted text-xs">Rumah: {{ s.pengaju.no_rumah }}</span>
+                                </td>
+                                {% endif %}
+                                <td class="fw-semibold text-primary">{{ s.jenis_surat }}</td>
+                                <td style="max-width: 200px;">{{ s.keperluan }}</td>
+                                <td class="text-muted">{{ s.tanggal_aju.strftime('%d/%m/%Y') }}</td>
+                                <td>
+                                    {% if s.status == 'Diproses' %}
+                                        <span class="badge bg-warning-subtle text-warning px-2.5 py-1.5 rounded-pill">Diproses</span>
+                                    {% elif s.status == 'Disetujui' %}
+                                        <span class="badge bg-success-subtle text-success px-2.5 py-1.5 rounded-pill">Disetujui</span>
+                                    {% else %}
+                                        <span class="badge bg-danger-subtle text-danger px-2.5 py-1.5 rounded-pill">Ditolak</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {% if current_user.role == 'admin' and s.status == 'Diproses' %}
+                                    <!-- Form Tindakan Langsung untuk Ketua RT -->
+                                    <form method="POST" class="d-flex flex-column gap-1">
+                                        <input type="text" name="keterangan_rt" class="form-control form-control-sm mb-1" placeholder="Catatan tambahan...">
+                                        <div class="d-flex gap-1">
+                                            <button type="submit" formaction="{{ url_for('proses_surat', id_surat=s.id, aksi='setuju') }}" class="btn btn-success btn-sm py-1 px-2 w-50"><i class="fa-solid fa-check"></i> Setuju</button>
+                                            <button type="submit" formaction="{{ url_for('proses_surat', id_surat=s.id, aksi='tolak') }}" class="btn btn-danger btn-sm py-1 px-2 w-50"><i class="fa-solid fa-xmark"></i> Tolak</button>
+                                        </div>
+                                    </form>
+                                    {% else %}
+                                        <span class="text-muted d-block" style="font-style: italic;">{{ s.keterangan_rt if s.keterangan_rt else '-' }}</span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        {% else %}
+                            <tr>
+                                <td colspan="6" class="text-center text-muted py-4">Belum ada pengajuan surat keterangan saat ini.</td>
+                            </tr>
+                        {% endif %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

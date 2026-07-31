@@ -1,0 +1,98 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="row g-4">
+    <!-- BARIS KARTU RINGKASAN DATA (WIDGET ATAS) -->
+    <div class="col-12">
+        <div class="row g-3">
+            <div class="col-md-4">
+                <div class="card p-3 bg-white border-start border-primary border-4 shadow-sm">
+                    <span class="text-muted small fw-semibold text-uppercase">Total Pembayaran (Lunas)</span>
+                    <h3 class="fw-bold text-primary mb-0">
+                        {% set total_lunas = namespace(value=0) %}
+                        {% for t in data_iuran if t.status_bayar == 'Lunas' %}
+                            {% set total_lunas.value = total_lunas.value + t.jumlah_tagihan %}
+                        {% endfor %}
+                        Rp {{ "{:,}".format(total_lunas.value) }}
+                    </h3>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card p-3 bg-white border-start border-danger border-4 shadow-sm">
+                    <span class="text-muted small fw-semibold text-uppercase">Total Tunggakan</span>
+                    <h3 class="fw-bold text-danger mb-0">
+                        {% set total_tunggakan = namespace(value=0) %}
+                        {% for t in data_iuran if t.status_bayar == 'Belum Lunas' %}
+                            {% set total_tunggakan.value = total_tunggakan.value + t.jumlah_tagihan %}
+                        {% endfor %}
+                        Rp {{ "{:,}".format(total_tunggakan.value) }}
+                    </h3>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card p-3 bg-white border-start border-success border-4 shadow-sm">
+                    <span class="text-muted small fw-semibold text-uppercase">Nama Warga / No. Rumah</span>
+                    <h4 class="fw-bold text-success mb-0">{{ warga.nama_lengkap }} ({{ warga.no_rumah }})</h4>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- ... (Sisa kode tabel 6 kolom iuran_warga.html yang sudah kita buat sebelumnya) ... -->
+    <!-- TABEL UTAMA: RINCIAN TAGIHAN & PEMBAYARAN IURAN -->
+    <div class="col-12">
+        <div class="card p-4 shadow-sm border-0">
+            <div class="d-flex align-items-center mb-3">
+                <i class="fa-solid fa-file-invoice-dollar text-primary me-2 fs-4"></i>
+                <h5 class="fw-bold mb-0 text-dark">Informasi Tagihan & Status Iuran Warga</h5>
+            </div>
+            
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0 small text-nowrap">
+                    <thead class="table-light text-secondary fw-semibold">
+                        <tr>
+                            <th style="width: 5%;">No</th>
+                            <th>Nama Tagihan</th>
+                            <th>Bulan / Periode</th>
+                            <th>Jenis Iuran</th>
+                            <th>Status</th>
+                            <th class="text-end">Nominal</th>
+                        </tr>
+                    </thead>
+                   <tbody>
+					{% if data_iuran %}
+					{% for t in data_iuran %}
+					<tr>
+					<td>{{ loop.index }}</td>
+					<td class="fw-semibold text-dark">Iuran Kas RT Wajib</td>
+					<td class="text-muted">{{ t.bulan_tahun }}</td>
+					<td><span class="badge bg-secondary-subtle text-secondary px-2.5 py-1.5 rounded">Bulanan</span></td>
+					<td>
+					{% if t.status_bayar == 'Lunas' %}
+						<span class="badge bg-success-subtle text-success px-2 py-1.5 rounded-pill fw-bold me-2">
+						<i class="fa-solid fa-circle-check"></i> LUNAS
+						</span>
+					<!-- TOMBOL KUITANSI MANDIRI UNTUK WARGA -->
+					<a href="{{ url_for('cetak_kuitansi_pdf', id_transaksi=t.id) }}" class="btn btn-xs btn-primary py-0.5 px-2 bg-gradient text-white small" style="font-size: 11px;">
+					<i class="fa-solid fa-download"></i> Unduh Kuitansi
+					</a>
+					{% else %}
+					<span class="badge bg-danger-subtle text-danger px-2 py-1.5 rounded-pill fw-bold">
+					<i class="fa-solid fa-circle-exclamation"></i> BELUM LUNAS
+					</span>
+					{% endif %}
+					</td>
+					<td class="fw-bold text-end {% if t.status_bayar == 'Lunas' %}text-success{% else %}text-danger{% endif %}">
+					Rp {{ "{:,}".format(t.jumlah_tagihan) }}
+					</td>
+					</tr>
+					{% endfor %}
+					{% else %}
+					<tr><td colspan="6" class="text-center text-muted py-4">Belum ada data rekaman tagihan.</td></tr>
+					{% endif %}
+					</tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

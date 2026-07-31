@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<style>
+@page{size:A5 landscape; margin:5mm}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:Arial,sans-serif;font-size:9pt;color:#000}
+.kwitansi{border:2px solid #000; padding:15px; width:700px; margin:0 auto; position:relative}
+.header{border-bottom:2px solid #000; padding-bottom:8px; margin-bottom:12px; display:flex; justify-content:space-between; align-items:center}
+.header-left h2{margin:0; font-size:13pt}
+.header-left p{margin:2px 0; font-size:8pt}
+.header-right{text-align:right}
+.badge-lunas{border:3px solid #28a745; color:#28a745; font-weight:900; font-size:18pt; padding:5px 15px; transform:rotate(-15deg); opacity:0.8}
+.row{margin:6px 0; display:flex}
+.label{width:160px; font-weight:bold}
+.value{flex:1; border-bottom:1px dotted #000}
+.total-box{background:#f0f0f0; border:1px solid #000; padding:8px; margin-top:15px; display:flex; justify-content:space-between; font-weight:bold; font-size:12pt}
+.footer{margin-top:25px; display:flex; justify-content:space-between; font-size:9pt}
+.ttd{text-align:center; width:180px}
+.small{font-size:8pt; color:#555}
+</style>
+</head>
+<body>
+<div class="kwitansi">
+<div class="header">
+<div class="header-left">
+<h2>KWITANSI IURAN WARGA</h2>
+<p><b>RT 09 / RW 14 - De Naila Village Blok G</b></p>
+<p>Perum De Naila Village Blok G, Kec. Driyorejo</p>
+</div>
+<div class="header-right">
+<div class="badge-lunas">LUNAS</div>
+</div>
+</div>
+
+<div class="row"><div class="label">No. Kwitansi</div><div class="value">: <?= noKwitansi ?></div></div>
+<div class="row"><div class="label">Telah Terima Dari</div><div class="value">: <?= nama ?> (Blok <?= blok ?>)</div></div>
+<div class="row"><div class="label">NIK</div><div class="value">: <?= nik ?></div></div>
+<div class="row"><div class="label">Untuk Pembayaran</div><div class="value">: Iuran Rutin Warga Bulan <?= bulanNama ?> <?= tahun ?></div></div>
+<div class="row"><div class="label">Tanggal Bayar</div><div class="value">: <?= tglBayar ?></div></div>
+<div class="row"><div class="label">Metode</div><div class="value">: <?= metode ?></div></div>
+
+<div class="total-box">
+<span>JUMLAH BAYAR</span>
+<span>Rp <?= nominalFormatted ?></span>
+</div>
+
+<div class="row" style="margin-top:10px"><div class="label">Terbilang</div><div class="value">: <?= terbilang ?> Rupiah</div></div>
+
+<div class="footer">
+<div>
+<p class="small">Catatan:<br>- Simpan sebagai bukti sah<br>- Iuran digunakan untuk kebersihan & keamanan Blok G<br>- Info: Bendahara RT09/14</p>
+</div>
+<div class="ttd">
+<p>DNV Blok-G, <?= tglBayarShort ?></p>
+<p>Bendahara RT 09/14</p>
+<br><br><br>
+<p><b>(....................)</b></p>
+</div>
+</div>
+
+<div style="margin-top:15px; border-top:1px dashed #000; padding-top:5px; text-align:center" class="small">
+Dicetak otomatis oleh SIRW RT09/RW14 De Naila Village - <?= now ?>
+</div>
+
+</div>
+</body>
+</html>

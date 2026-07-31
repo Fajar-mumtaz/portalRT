@@ -1,0 +1,47 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="row g-4">
+    <!-- Kolom Sambutan -->
+    <div class="col-12">
+        <div class="card bg-primary text-white p-4 p-md-5 position-relative overflow-hidden">
+            <div style="z-index: 2; position: relative;">
+                <h2 class="fw-bold">Halo, {{ current_user.username }}! 👋</h2>
+                <p class="mb-0 opacity-75">Anda login sebagai <strong>{{ current_user.role | upper if current_user.role else 'Warga' }}</strong>. Pantau terus informasi lingkungan RT di sini.</p>
+            </div>
+            <i class="fa-solid fa-cloud position-absolute text-white opacity-10" style="font-size: 15rem; right: -20px; bottom: -50px; z-index: 1;"></i>
+        </div>
+    </div>
+
+    <!-- Papan Pengumuman Digital -->
+    <div class="col-md-8">
+        <h5 class="fw-bold mb-3 text-dark"><i class="fa-solid fa-bullhorn text-warning me-2"></i>Pengumuman Terkini</h5>
+        
+        {% if pengumuman %}
+            {% for p in pengumuman %}
+            <div class="card p-4 mb-3">
+                <h5 class="fw-bold mb-1 text-primary">{{ p.judul }}</h5>
+                <span class="text-muted small mb-3 d-block"><i class="fa-regular fa-clock me-1"></i> Diposting pada {{ p.tanggal_posting.strftime('%d %B %Y') }}</span>
+                <p class="text-secondary mb-0" style="white-space: pre-line;">{{ p.konten }}</p>
+            </div>
+            {% endfor %}
+        {% else %}
+            <div class="card p-5 text-center bg-white">
+                <i class="fa-solid fa-bell-slash text-muted mb-3" style="font-size: 3rem;"></i>
+                <p class="text-muted mb-0">Belum ada pengumuman atau kegiatan terbaru dari pengurus RT.</p>
+            </div>
+        {% endif %}
+    </div>
+
+    <!-- Widget Info Samping -->
+    <div class="col-md-4">
+        <div class="card p-4 bg-white mb-3">
+            <h6 class="fw-bold mb-3 text-dark"><i class="fa-solid fa-circle-info text-info me-2"></i>Kontak Penting</h6>
+            <ul class="list-unstyled small text-secondary mb-0">
+                <li class="mb-2"><i class="fa-brands fa-whatsapp"> <a href="https://wa.me/62818341507?text=MohonDibantu%20Pak%20,%20saya%20warga%20denaila%20Blok%20G:%20" class="whatsapp-float" target="_blank">
+                </i> <strong>Ketua RT:</strong> +62 8183 41507</li>
+                <li><i class="fa-solid fa-shield-halved me-2 text-danger"></i> <strong>Pos Keamanan:</strong> Ext. 110</li>
+            </ul>
+        </div>
+    </div>
+</div>
+{% endblock %}

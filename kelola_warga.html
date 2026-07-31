@@ -1,0 +1,99 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="row g-4">
+    <!-- Form Input Data (Kiri/Atas) -->
+    <div class="col-lg-4">
+        <div class="card p-4 sticky-lg-top" style="top: 90px;">
+            <h5 class="fw-bold mb-3 text-dark"><i class="fa-solid fa-user-plus text-primary me-2"></i>Tambah Data Warga</h5>
+            <form method="POST">
+                <div class="mb-3">
+                    <label class="form-label small fw-semibold text-secondary">Nama Lengkap</label>
+                    <input type="text" name="nama_lengkap" class="form-control" placeholder="Contoh: Budi Santoso" required>
+                </div>
+                <div class="row g-2 mb-3">
+                    <div class="col-6">
+                        <label class="form-label small fw-semibold text-secondary">No. KTP</label>
+                        <input type="text" name="no_ktp" class="form-control" maxlength="16" placeholder="16 Digit" required>
+                    </div>
+                    <div class="col-6">
+                        <label class="form-label small fw-semibold text-secondary">No. KK</label>
+                        <input type="text" name="no_kk" class="form-control" maxlength="16" placeholder="16 Digit" required>
+                    </div>
+                </div>
+                <div class="row g-2 mb-3">
+                    <div class="col-7">
+                        <label class="form-label small fw-semibold text-secondary">No. HP / WA</label>
+                        <input type="text" name="no_hp" class="form-control" placeholder="0812xxx">
+                    </div>
+                    <div class="col-5">
+                        <label class="form-label small fw-semibold text-secondary">No. Rumah</label>
+                        <input type="text" name="no_rumah" class="form-control" placeholder="A-12" required>
+                    </div>
+                </div>
+                <div class="mb-4">
+                    <label class="form-label small fw-semibold text-secondary">Status Tinggal</label>
+                    <select name="status_tinggal" class="form-select" required>
+                        <option value="Tetap">Warga Tetap</option>
+                        <option value="Kontrak">Kontrak / Kos</option>
+                    </select>
+                </div>
+                <button type="submit" class="btn btn-primary w-100 fw-semibold shadow-sm"><i class="fa-solid fa-save me-1"></i> Simpan Data</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Tabel Data Warga (Kanan/Bawah) -->
+    <div class="col-lg-8">
+        <div class="card p-4">
+            <h5 class="fw-bold mb-3 text-dark"><i class="fa-solid fa-list text-secondary me-2"></i>Daftar Penduduk RT</h5>
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0 small">
+                    <thead class="table-light text-secondary">
+                        <tr>
+                            <th>No. Rumah</th>
+                            <th>Nama Lengkap</th>
+                            <th>Username</th>
+                            <th>No. HP</th>
+                            <th>Status</th>
+                            <th class="text-center">Aksi</th> <!-- Tambahan Judul Kolom -->
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        {% if warga %}
+                            {% for w in warga %}
+                                <tr>
+                                    <td class="fw-bold text-dark">{{ w.no_rumah }}</td>
+                                    <td>{{ w.nama_lengkap }}</td>
+                                    <td class="text-primary fw-semibold">@{{ w.akun_user.username }}</td>
+                                    <td>{{ w.no_hp if w.no_hp else '-' }}</td>
+                                    <td>{{ w.status_tinggal }}</td> <!-- Menampilkan Status (Menggantikan ...) -->
+                                    
+                                    <!-- Tambahan Kolom Tombol Aksi -->
+                                    <td class="text-center">
+                                        <div class="d-flex justify-content-center gap-1">
+                                            <!-- Ubah href sesuai dengan route Flask/Django Anda, misal: href="{{ url_for('edit_warga', id=w.id) }}" -->
+                                            <a href="{{ url_for('edit_warga', id=w.id) }}" class="btn btn-warning btn-sm text-white" title="Edit Data">
+                                                <i class="fa-solid fa-pen-to-square"></i>
+                                            </a>
+                                            <!-- Ubah href sesuai dengan route Flask/Django Anda, misal: href="{{ url_for('hapus_warga', id=w.id) }}" -->
+                                            <a href="{{ url_for('hapus_warga', id=w.id) }}" class="btn btn-danger btn-sm" title="Hapus Data" onclick="return confirm('Apakah Anda yakin ingin menghapus data warga ini?');">
+                                                <i class="fa-solid fa-trash"></i>
+                                            </a>
+                                        </div>
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        {% else %}
+                            <tr>
+                                <!-- colspan diubah dari 5 menjadi 6 karena ada tambahan kolom Aksi -->
+                                <td colspan="6" class="text-center text-muted py-4">Belum ada data warga terdaftar.</td>
+                            </tr>
+                        {% endif %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

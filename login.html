@@ -1,0 +1,31 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="row justify-content-center align-items-center" style="min-height: 75vh;">
+    <div class="col-md-5 col-lg-4">
+        <div class="card p-4 p-md-5">
+            <div class="text-center mb-4">
+                <h3 class="fw-bold text-dark">Selamat Datang</h3>
+                <p class="text-muted small">Silakan masuk ke sistem informasi warga</p>
+            </div>
+            <form method="POST">
+                <div class="mb-3">
+                    <label class="form-label small fw-semibold text-secondary">Username (No. KTP / Admin)</label>
+                    <div class="input-group">
+                        <span class="input-group-text bg-light border-end-0"><i class="fa-solid fa-user text-muted"></i></span>
+                        <input type="text" name="username" class="form-control bg-light border-start-0" placeholder="Masukkan username" required>
+                    </div>
+                </div>
+                <div class="mb-4">
+                    <label class="form-label small fw-semibold text-secondary">Kata Sandi</label>
+                    <div class="input-group">
+                        <span class="input-group-text bg-light border-end-0"><i class="fa-solid fa-lock text-muted"></i></span>
+                        <input type="password" name="password" class="form-control bg-light border-start-0" placeholder="••••••••" required>
+                    </div>
+                </div>
+                <button type="submit" class="btn btn-primary w-100 py-2.5 fw-semibold shadow-sm">Masuk Sistem</button>
+                <div class="text-end mt-2"><a href="{{ url_for('lupa_password') }}" class="text-muted small text-decoration-none">Lupa password?</a></div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

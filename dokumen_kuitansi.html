@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <title>Kuitansi Resmi De Naila Village</title>
+    <style>
+        body { 
+            font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; 
+            color: #2b2b2b; 
+            font-size: 14px;
+            margin: 0;
+            padding: 0;
+            background-color: #ffffff;
+        }
+        .kuitansi-border {
+            border: 1px solid #dcdcdc;
+            padding: 30px;
+            position: relative;
+            border-radius: 6px;
+        }
+        .header-kwt {
+            border-bottom: 2px solid #222222;
+            padding-bottom: 10px;
+            margin-bottom: 25px;
+        }
+        .header-kwt h2 { margin: 0; font-size: 20px; font-weight: bold; text-transform: uppercase; color: #111; }
+        .header-kwt p { margin: 4px 0 0 0; font-size: 12px; color: #555; }
+        
+        /* STEMPEL LUNAS PREMIUM CHROME */
+        .stempel-lunas {
+            position: absolute;
+            right: 40px;
+            top: 25px;
+            border: 3px solid #198754;
+            color: #198754;
+            font-size: 22px;
+            font-weight: bold;
+            padding: 5px 18px;
+            text-transform: uppercase;
+            transform: rotate(-6deg);
+            border-radius: 4px;
+            letter-spacing: 2px;
+            background-color: rgba(255,255,255,0.9);
+        }
+
+        /* TABEL MURNI TANPA BORDER */
+        .table-isi { 
+            width: 100%; 
+            margin-bottom: 35px; /* Ditambahkan jarak agar area bawah tidak menempel */
+            border-collapse: collapse;
+        }
+        .table-isi td { 
+            padding: 8px 0; 
+            vertical-align: top;
+            border: none !important;
+        }
+        .table-isi td.label { width: 18%; font-weight: bold; color: #444; }
+        .table-isi td.titik { width: 3%; text-align: center; color: #444; }
+        .table-isi td.value { width: 79%; border-bottom: 1px dashed #cccccc !important; color: #111; }
+
+        /* STRUKTUR FLEXBOX MODERN (PENGATUR POSISI BAWAH AGAR PRESISI DOWN) */
+        .flex-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-top: 10px;
+            width: 100%;
+        }
+
+        /* SISI KIRI: KOTAK NOMINAL & CATATAN */
+        .kiri-wrapper {
+            width: 55%;
+        }
+        .box-nominal {
+            background-color: #f8f9fa;
+            border-left: 5px solid #0d6efd;
+            border-top: 1px solid #e9ecef;
+            border-right: 1px solid #e9ecef;
+            border-bottom: 1px solid #e9ecef;
+            padding: 15px 20px;
+            font-size: 22px;
+            font-weight: bold;
+            color: #0d6efd;
+            margin-bottom: 15px;
+            border-radius: 0 4px 4px 0;
+        }
+        .catatan {
+            font-size: 11px;
+            color: #6c757d;
+            line-height: 1.6;
+        }
+
+        /* SISI KANAN: AREA TANDATANGAN (DIPAKSA TURUN SEMPURNA) */
+        .ttd-box {
+            width: 35%;
+            text-align: center;
+            padding-top: 10px; /* Memberikan kelonggaran dari atas */
+        }
+        .ttd-space { 
+            height: 90px; /* Jarak kosong untuk tanda tangan basah */
+        }
+        .system-footer {
+            margin-top: 25px;
+            border-top: 1px solid #eeeeee;
+            padding-top: 8px;
+            text-align: center;
+            font-size: 10px;
+            color: #999999;
+        }
+    </style>
+</head>
+<body>
+
+<div class="kuitansi-border">
+    <!-- STAMPEL -->
+    <div class="stempel-lunas">LUNAS</div>
+
+    <!-- HEADER KUITANSI -->
+    <div class="header-kwt">
+        <h2>Kuitansi Bukti Pembayaran Resmi</h2>
+        <p>RT 09 / RW 14 — Perum De Naila Village Blok G, Kec. Driyorejo, Gresik</p>
+    </div>
+
+    <!-- TABEL UTAMA -->
+    <table class="table-isi">
+        <tr>
+            <td class="label">No. Kuitansi</td>
+            <td class="titik">:</td>
+            <td class="value" style="font-weight: bold; color: #0d6efd;">{{ k.nomor_kuitansi }}</td>
+        </tr>
+        <tr>
+            <td class="label">Sudah Terima Dari</td>
+            <td class="titik">:</td>
+            <td class="value" style="text-transform: uppercase; font-weight: bold;">{{ k.warga.nama_lengkap }} (Blok {{ k.warga.no_rumah }})</td>
+        </tr>
+        <tr>
+            <td class="label">Uang Sejumlah</td>
+            <td class="titik">:</td>
+            <td class="value" style="font-style: italic; font-weight: bold; color: #495057;">*** {{ terbilang }} ***</td>
+        </tr>
+        <tr>
+            <td class="label">Untuk Pembayaran</td>
+            <td class="titik">:</td>
+            <td class="value">Iuran {{ k.kategori_iuran }} Periode Bulan {{ k.tanggal_transaksi.strftime('%B %Y') }} — Keterangan: {{ k.keterangan }}</td>
+        </tr>
+    </table>
+
+    <!-- LAYOUT BAWAH MENGGUNAKAN FLEXBOX (BERSIH & TURUN PRESISI) -->
+    <div class="flex-container">
+        <!-- Bagian Kiri -->
+        <div class="kiri-wrapper">
+            <div class="box-nominal">
+                Jumlah : Rp {{ "{:,}".format(k.jumlah) }}
+            </div>
+            <div class="catatan">
+                * Catatan:<br>
+                - Bukti pembayaran ini sah dan diterbitkan secara elektronik oleh sistem RT 09.<br>
+                - Alokasi dana digunakan sepenuhnya demi kebersihan, keamanan, dan sosial Blok G.
+            </div>
+        </div>
+
+        <!-- Bagian Kanan (Tanda Tangan Terkunci Lurus Di Bawah) -->
+        <div class="ttd-box">
+            <p style="margin: 0; font-size: 14px;">De Naila Village, {{ tgl_cetak }}</p>
+            <p style="margin: 5px 0 0 0; font-weight: bold; color: #495057; font-size: 14px;">Bendahara RT 09/14</p>
+            <div class="ttd-space"></div>
+            <p style="margin: 0; font-weight: bold;">( ___________________________ )</p>
+        </div>
+    </div>
+    
+    <!-- WATERMARK LOG APLIKASI -->
+    <div class="system-footer">
+        Generated automatically by Portal Warga De Naila Village Blok G
+    </div>
+</div>
+
+</body>
+</html>

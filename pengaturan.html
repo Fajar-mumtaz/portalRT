@@ -1,0 +1,113 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="row g-4">
+    <!-- PANEL KIRI: OPERASIONAL & TEMPLATE PESAN WA -->
+    <div class="col-lg-5">
+        <!-- 1. Tombol Tagihan Massal -->
+        <div class="card p-4 border-0 shadow-sm mb-4">
+            <h6 class="fw-bold text-dark mb-1"><i class="fa-solid fa-wand-magic-sparkles text-warning me-2"></i>Tagihan Bulanan Massal</h6>
+            <p class="text-muted text-xs mb-3" style="font-size: 12px;">Menerbitkan lembar tagihan iuran wajib ke semua akun warga di bulan berjalan: <strong>{{ bulan_aktif }}</strong></p>
+            <form method="POST">
+                <input type="hidden" name="aksi" value="aktifkan_tagihan_massal">
+                <div class="input-group input-group-sm mb-2">
+                    <span class="input-group-text bg-white">Rp</span>
+                    <input type="number" name="nominal_iuran" class="form-control fw-bold text-primary" value="20000" required>
+                </div>
+                <button type="submit" class="btn btn-primary btn-sm w-100 fw-semibold" onclick="return confirm('Terbitkan tagihan iuran massal bulan ini?')"><i class="fa-solid fa-bolt me-1"></i> Jalankan Tagihan Massal</button>
+            </form>
+        </div>
+
+        <!-- 2. Form Edit Format Template Teks WA -->
+        <div class="card p-4 border-0 shadow-sm">
+            <h6 class="fw-bold text-dark mb-3"><i class="fa-brands fa-whatsapp text-success me-2"></i>Konfigurasi Template Teks WhatsApp</h6>
+            <form method="POST">
+                <input type="hidden" name="aksi" value="update_template_wa">
+                
+                <div class="mb-3">
+                    <label class="form-label small fw-semibold text-secondary">1. Format Ucapan Iuran Lunas Warga</label>
+                    <textarea name="template_lunas" class="form-control form-control-sm font-monospace" rows="4" style="font-size: 12px;" required>{{ lunas_text }}</textarea>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label small fw-semibold text-secondary">2. Format Pengingat Tunggakan (Tgl 15)</label>
+                    <textarea name="template_tagihan" class="form-control form-control-sm font-monospace" rows="4" style="font-size: 12px;" required>{{ tagihan_text }}</textarea>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label small fw-semibold text-secondary">3. Format Notif Masuk ke HP Pengurus/RT</label>
+                    <textarea name="template_admin" class="form-control form-control-sm font-monospace" rows="4" style="font-size: 12px;" required>{{ admin_text }}</textarea>
+                </div>
+                
+                <div class="alert alert-light py-2 px-3 small border mb-3 text-muted" style="font-size: 11px;">
+                    <strong>Variabel Tag Pengganti Otomatis:</strong><br>
+                    [NAMA_WARGA] , [PERIODE] , [NOMINAL] , [NO_KUITANSI] , [NO_RUMAH] , [JENIS_SURAT]
+                </div>
+                <div class="mb-3 border-top pt-3 mt-3">
+                    <label class="form-label small fw-bold text-danger"><i class="fa-solid fa-phone-volume me-1"></i> Nomor WhatsApp Notifikasi Pengurus / Ketua RT</label>
+                    <div class="input-group input-group-sm">
+                    <span class="input-group-text bg-light text-muted"><i class="fa-solid fa-headset"></i></span>
+                    <input type="text" name="no_hp_admin" class="form-control fw-bold text-danger" value="{{ no_hp_admin_val }}" placeholder="Contoh: 082143xxxxxx" required>
+                </div>
+                <div class="form-text text-muted" style="font-size: 11px;">Setiap ada pengajuan surat baru dari warga, sistem otomatis mengirimkan peringatan ke nomor WA yang tertera di atas.</div>
+                </div>
+                <button type="submit" class="btn btn-success btn-sm w-100 fw-semibold shadow-sm"><i class="fa-solid fa-save me-1"></i> Simpan Format Template</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- PANEL KANAN: MONITOR LOG STATUS NOTIFIKASI WA TERKIRIM (REAL-TIME) -->
+    <div class="col-lg-7">
+        <div class="card p-4 border-0 shadow-sm">
+            <div class="d-flex align-items-center mb-3">
+                <i class="fa-solid fa-list-check text-success me-2 fs-5"></i>
+                <h5 class="fw-bold mb-0 text-dark">Monitor Log Status Notifikasi WhatsApp</h5>
+            </div>
+            
+            <div class="table-responsive" style="max-height: 520px; overflow-y: auto;">
+                <table class="table table-hover align-middle mb-0 small text-nowrap">
+                    <thead class="table-light text-secondary fw-semibold sticky-top">
+                        <tr>
+                            <th>Waktu Kirim</th>
+                            <th>Penerima / Nomor</th>
+                            <th>Isi Pesan Notifikasi</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% if logs %}
+                            {% for l in logs %}
+                            <tr>
+                                <td class="text-muted" style="font-size: 12px;">{{ l.tanggal_kirim.strftime('%d/%m %H:%M') }} WIB</td>
+                                <td>
+                                    <strong class="text-dark d-block" style="font-size: 13px;">{{ l.nama_penerima }}</strong>
+                                    <span class="text-muted text-xs">{{ l.nomor_tujuan }}</span>
+                                </td>
+                                <td>
+                                    <!-- Menampilkan potongan isi pesan agar tabel tetap rapi -->
+                                    <span class="text-secondary d-inline-block text-truncate" style="max-width: 250px;" title="{{ l.isi_pesan }}">{{ l.isi_pesan }}</span>
+                                </td>
+                                <td>
+                                    {% if l.status == 'Sukses' %}
+                                        <span class="badge bg-success-subtle text-success rounded-pill px-2.5 py-1 fw-bold"><i class="fa-solid fa-circle-check me-1"></i> SENT</span>
+                                    {% else %}
+                                        <span class="badge bg-danger-subtle text-danger rounded-pill px-2.5 py-1 fw-bold"><i class="fa-solid fa-circle-xmark me-1"></i> FAILED</span>
+                                        <!-- FORM TOMBOL INTERAKTIF RESEND -->
+            <form method="POST" action="{{ url_for('resend_notifikasi', id_log=l.id) }}" class="d-inline">
+                <button type="submit" class="btn btn-xs btn-outline-warning py-0.5 px-2 small fw-semibold shadow-sm" style="font-size: 11px;" title="Kirim Ulang Pesan">
+                    <i class="fa-solid fa-rotate-right"></i> Resend
+                </button>
+            </form>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        {% else %}
+                            <tr>
+                                <td colspan="4" class="text-center text-muted py-4">Belum ada rekaman log pengiriman pesan WhatsApp.</td>
+                            </tr>
+                        {% endif %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

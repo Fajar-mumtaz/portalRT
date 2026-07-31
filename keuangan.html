@@ -1,0 +1,172 @@
+{% extends 'base.html' %}
+{% block content %}
+<!-- BARIS RINGKASAN SALDO (WIDGET MODERN) -->
+<div class="row g-3 mb-4">
+    <div class="col-md-4">
+        <div class="card p-3 bg-white border-start border-primary border-4">
+            <span class="text-muted small fw-semibold">TOTAL SALDO KAS RT</span>
+            <h3 class="fw-bold text-primary mb-0">Rp {{ "{:,}".format(saldo) }}</h3>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card p-3 bg-white border-start border-success border-4">
+            <span class="text-muted small fw-semibold">TOTAL PEMASUKAN</span>
+            <h4 class="fw-bold text-success mb-0">Rp {{ "{:,}".format(masuk) }}</h4>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card p-3 bg-white border-start border-danger border-4">
+            <span class="text-muted small fw-semibold">TOTAL PENGELUARAN</span>
+            <h4 class="fw-bold text-danger mb-0">Rp {{ "{:,}".format(keluar) }}</h4>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <!-- SISI KIRI: FORM CATAT KAS (Hanya Muncul Untuk Admin/Bendahara) -->
+    {% if current_user.role == 'admin' %}
+    <div class="col-lg-4">
+        <div class="card p-4 sticky-lg-top" style="top: 90px;">
+            <h5 class="fw-bold mb-3 text-dark"><i class="fa-solid fa-cash-register text-primary me-2"></i>Catat Transaksi</h5>
+            <form method="POST">
+               <!-- Bagian Form Catat Transaksi di keuangan.html -->
+				<div class="mb-3">
+					<label class="form-label small fw-semibold text-secondary">Jenis Transaksi</label>
+						<select name="tipe" class="form-select" required>
+							<option value="Masuk">Uang Masuk / Pemasukan</option>
+							<option value="Keluar">Uang Keluar / Pengeluaran</option>
+						</select>
+				</div>
+
+				<div class="mb-3">
+					<label class="form-label small fw-semibold text-secondary">Pilih Warga Pembayar</label>
+					<select name="warga_id" class="form-select">
+						<option value="">-- Kosongkan jika Pengeluaran Umum --</option>
+						{% for w in warga_list %}
+						<option value="{{ w.id }}">{{ w.nama_lengkap }} (Rumah: {{ w.no_rumah }})</option>
+						{% endfor %}
+					</select>
+				</div>
+
+				<!-- OPSI BARU: Kategori Iuran -->
+				<div class="mb-3">
+					<label class="form-label small fw-semibold text-secondary">Kategori Iuran</label>
+					<select name="kategori_iuran" class="form-select">
+						<option value="Bulanan">Iuran Bulanan (Wajib)</option>
+						<option value="Insidentil">Iuran Insidentil (Sumbangan/Acara)</option>
+						<option value="Tahunan">Iuran Tahunan</option>
+					</select>
+				</div>
+				<div class="mb-3">
+                    <label class="form-label small fw-semibold text-secondary">Nominal (Rupiah)</label>
+						<div class="input-group">
+                        <span class="input-group-text bg-light text-muted fw-semibold">Rp</span>
+                        <input type="number" name="jumlah" class="form-control" placeholder="Contoh: 50000" required>
+						</div>
+				</div>
+                <div class="mb-4">
+                    <label class="form-label small fw-semibold text-secondary">Keterangan</label>
+                    <textarea name="keterangan" class="form-control" rows="3" placeholder="Contoh: Iuran sampah bulanan blok G atau Perbaikan lampu jalan gang 3" required></textarea>
+                </div>
+                <button type="submit" class="btn btn-primary w-100 fw-semibold shadow-sm"><i class="fa-solid fa-save me-1"></i> Simpan Catatan</button>
+            </form>
+        </div>
+    </div>
+    {% endif %}
+    
+    <!-- SISI KANAN: TABEL TRANSPARANSI ARUS KAS -->
+    <div class="{% if current_user.role == 'admin' %}col-lg-8{% else %}col-12{% endif %}">
+        <div class="card p-4">
+            <h5 class="fw-bold mb-3 text-dark"><i class="fa-solid fa-history text-secondary me-2"></i>Arus Kas RT Terbaru</h5>
+            <div class="table-responsive">
+    <table class="table table-hover align-middle mb-0 small text-nowrap">
+        <thead class="table-light text-secondary fw-semibold">
+            <tr>
+                <th style="width: 5%;">No</th>
+                <th>Nama Tagihan</th>
+                <th>Jenis Tagihan</th>
+                <th>Bulan Tagihan</th>
+                <th>Status Tagihan</th>
+                <th class="text-end">Nominal</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% if transaksi %}
+                {% for t in transaksi %}
+                <tr>
+                    <!-- NO -->
+                    <td>{{ loop.index }}</td>
+                    
+                    <!-- NAMA TAGIHAN -->
+                    <td class="fw-semibold text-dark">
+                        {% if t.kategori_iuran == 'Bulanan' %}
+                            Iuran Kas Bulanan RT
+                        {% elif t.kategori_iuran == 'Insidentil' %}
+                            Iuran Insidentil / Sumbangan Acara
+                        {% elif t.kategori_iuran == 'Tahunan' %}
+                            Iuran Wajib Tahunan
+                        {% else %}
+                            {{ t.keterangan }}
+                        {% endif %}
+                    </td>
+                    
+                    <!-- JENIS TAGIHAN -->
+                    <td>
+                        {% if t.kategori_iuran %}
+                            <span class="badge bg-secondary-subtle text-secondary px-2.5 py-1.5 rounded">{{ t.kategori_iuran }}</span>
+                        {% else %}
+                            <span class="badge bg-light text-muted px-2.5 py-1.5 rounded">Umum</span>
+                        {% endif %}
+                    </td>
+                    
+                    <!-- BULAN TAGIHAN -->
+                    <td class="text-muted">
+                        {# Mengambil informasi bulan dari teks keterangan atau tanggal input secara otomatis #}
+                        {% if "Januari" in t.keterangan or "01" in t.tanggal_transaksi.strftime('%m') %} Januari 2026
+                        {% elif "Februari" in t.keterangan %} Februari 2026
+                        {% elif "Maret" in t.keterangan %} Maret 2026
+                        {% else %} {{ t.tanggal_transaksi.strftime('%B %Y') }}
+                        {% endif %}
+                    </td>
+                    
+                    <!-- STATUS TAGIHAN -->
+                    <td>
+                        {% if t.tipe == 'Masuk' %}
+                            <span class="badge bg-success-subtle text-success px-2.5 py-1.5 rounded-pill fw-bold">
+                                <i class="fa-solid fa-circle-check me-1"></i> LUNAS
+                            </span>
+                        {% else %}
+                            <span class="badge bg-danger-subtle text-danger px-2.5 py-1.5 rounded-pill fw-bold">
+                                <i class="fa-solid fa-circle-xmark me-1"></i> PENGELUARAN
+                            </span>
+                        {% endif %}
+                    </td>
+                    
+                    <!-- NOMINAL -->
+                    <td class="fw-bold text-end {% if t.tipe == 'Masuk' %}text-success{% else %}text-danger{% endif %}">
+                        {% if t.tipe == 'Masuk' %}+{% else %}-{% endif %} Rp {{ "{:,}".format(t.jumlah) }}
+                    </td>
+					<td>
+					{% if t.tipe == 'Masuk' and t.warga_id %}
+						<a href="{{ url_for('cetak_kuitansi_pdf', id_transaksi=t.id) }}" class="btn btn-sm btn-outline-success fw-semibold shadow-sm">
+							<i class="fa-solid fa-receipt me-1"></i> Kuitansi
+						</a>
+					{% else %}
+					<span class="text-muted small italic">Pengeluaran Umum</span>
+					{% endif %}
+					</td>
+                </tr>
+                {% endfor %}
+            {% else %}
+                <tr>
+                    <td colspan="6" class="text-center text-muted py-4">Belum ada riwayat tagihan iuran saat ini.</td>
+                </tr>
+            {% endif %}
+        </tbody>
+    </table>
+</div>
+>
+        </div>
+    </div>
+</div>
+{% endblock %}

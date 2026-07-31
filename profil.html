@@ -1,0 +1,59 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card p-4 shadow-sm border-0">
+            <h5 class="fw-bold mb-1 text-dark"><i class="fa-solid fa-id-card text-primary me-2"></i>Kelola Biodata Profil Mandiri</h5>
+            <p class="text-muted small mb-4">Lengkapi data diri Anda agar pencetakan Surat Pengantar RT akurat otomatis.</p>
+            
+            <form method="POST">
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label class="form-label small fw-semibold text-secondary">Nama Lengkap</label>
+                        <input type="text" name="nama_lengkap" class="form-control" value="{{ w.nama_lengkap }}" required>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label small fw-semibold text-secondary">No. Handphone / WhatsApp</label>
+                        <input type="text" name="no_hp" class="form-control" value="{{ w.no_hp if w.no_hp else '' }}" placeholder="08xxxxxxxx">
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label small fw-semibold text-secondary">Tempat Lahir</label>
+                        <input type="text" name="tempat_lahir" class="form-control" value="{{ w.tempat_lahir if w.tempat_lahir else '' }}" placeholder="Contoh: Gresik">
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label small fw-semibold text-secondary">Tanggal Lahir</label>
+                        <input type="date" name="tanggal_lahir" class="form-control" value="{{ w.tanggal_lahir if w.tanggal_lahir else '' }}">
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label small fw-semibold text-secondary">Jenis Kelamin</label>
+                        <select name="jenis_kelamin" class="form-select">
+                            <option value="Laki-laki" {{ 'selected' if w.jenis_kelamin == 'Laki-laki' }}>Laki-laki</option>
+                            <option value="Perempuan" {{ 'selected' if w.jenis_kelamin == 'Perempuan' }}>Perempuan</option>
+                        </select>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label small fw-semibold text-secondary">Agama</label>
+                        <input type="text" name="agama" class="form-control" value="{{ w.agama if w.agama else '' }}" placeholder="Islam / Kristen / dll">
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label small fw-semibold text-secondary">Golongan Darah</label>
+                        <input type="text" name="golongan_darah" class="form-control" value="{{ w.golongan_darah if w.golongan_darah else '' }}" placeholder="A / B / AB / O">
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label small fw-semibold text-secondary">Pekerjaan</label>
+                        <input type="text" name="pekerjaan" class="form-control" value="{{ w.pekerjaan if w.pekerjaan else '' }}" placeholder="Contoh: Karyawan Swasta">
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label small fw-semibold text-secondary">Status Perkawinan</label>
+                        <select name="status_perkawinan" class="form-select">
+                            <option value="Belum Kawin" {{ 'selected' if w.status_perkawinan == 'Belum Kawin' }}>Belum Kawin</option>
+                            <option value="Kawin" {{ 'selected' if w.status_perkawinan == 'Kawin' }}>Kawin</option>
+                        </select>
+                    </div>
+                </div>
+                <button type="submit" class="btn btn-primary mt-4 fw-semibold px-4 shadow-sm"><i class="fa-solid fa-user-check me-1"></i> Simpan Pembaruan Profil</button>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
